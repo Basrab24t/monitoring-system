@@ -1,9 +1,8 @@
-# نظام متابعة الموازنة (11 قسماً) — حزمة كاملة v2
+# نظام متابعة الموازنة — النسخة الكلاسيكية المتوافقة (v3)
 
-## محتويات الحزمة
-- `index.html` — واجهة الدخول، الشريط العلوي مع الساعة 24 ساعة، ملخص الموازنة، لوحة إنشاء الحسابات، جدول الأقسام الـ 11، جدول المستخدمين، وسجل التدقيق.
-- `css/styles.css` — التنسيقات الكاملة للواجهة.
-- `js/supabase-config.js` — إعدادات الربط مع `https://zljtzutlrnkshtymmzhd.supabase.co`.
-- `js/app.js` — منطق المصادقة، فحص `allowed_depts`، تصدير CSV، إدارة الحسابات، وسجل التدقيق.
-- `supabase/functions/admin-create-user/index.ts` — دالة إنشاء الحسابات (تُدار عبر Supabase Edge Functions).
-- `supabase/migrations/001_schema_rls.sql` — مرجع الجداول وتفعيل RLS.
+تجمع هذه النسخة بين طريقة العرض القديمة (شريط تنقل بالأيقونات الملوّنة، خلفية بيضاء، خط Cairo، ساعة 24 ساعة، جداول مدمجة بصف واحد وتمرير أفقي) وبين الربط الكامل والآمن مع Supabase (`https://zljtzutlrnkshtymmzhd.supabase.co`).
+
+## خطوات الرفع على GitHub Pages
+1. ارفع `index.html` ومجلد `css/` ومجلد `js/` إلى جذر مستودع GitHub (`main`).
+2. لا تحتاج لتعديل `js/supabase-config.js` أو `admin-create-user` (أبقِ `https://basrab24t.github.io` في `ALLOWED_ORIGINS` بدون `/` في النهاية).
+3. بعد اكتمال البناء، نفّذ تحديثاً قسرياً (`Ctrl + F5`) في المتصفح.
