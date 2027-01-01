@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام إعداد ومتابعة الموازنة - 11 قسماً</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="bg-white min-h-screen flex flex-col">
+  <section id="authScreen" class="auth-screen" aria-label="تسجيل الدخول">
+    <form id="authForm" class="auth-card">
+      <div class="auth-mark" aria-hidden="true">م</div>
+      <h1>نظام إعداد ومتابعة الموازنة</h1>
+      <p>يرجى تسجيل الدخول بحساب المدير</p>
+      <label for="authEmail">البريد الإلكتروني</label>
+      <input id="authEmail" type="email" autocomplete="username" required placeholder="البريد الإلكتروني" />
+      <label for="authPassword">كلمة المرور</label>
+      <input id="authPassword" type="password" autocomplete="current-password" required placeholder="كلمة المرور" />
+      <p id="authError" class="auth-error hidden" role="alert"></p>
+      <button id="authSubmit" type="submit">دخول</button>
+    </form>
+  </section>
+  <div id="appRoot" class="hidden">
+
+  <!-- الشريط العلوي -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand-box">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">نظام إعداد ومتابعة الموازنة</h1>
+          <p class="brand-subtitle" id="currentPageTitle">الصفحة الرئيسية</p>
+        </div>
+      </div>
+
+      <!-- أزرار التنقل الرئيسية -->
+      <nav class="main-nav" aria-label="التنقل الرئيسي">
+        <button type="button" id="nav-home" data-page="home" title="الصفحة الرئيسية" class="nav-btn nav-home active">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M4 10v10a1 1 0 001 1h5v-6h4v6h5a1 1 0 001-1V10"/>
+          </svg>
+        </button>
+        <button type="button" id="nav-monthly" data-page="monthly" title="الموقف الشهري (11 قسماً)" class="nav-btn nav-monthly">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+          </svg>
+        </button>
+        <button type="button" id="nav-general" data-page="general" title="الموقف العام (النفقات والإيرادات)" class="nav-btn nav-general">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-6m4 6V7m4 10v-3M5 21h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+          </svg>
+        </button>
+        <button type="button" id="nav-stats" data-page="stats" title="الإحصائيات والرسوم البيانية" class="nav-btn nav-stats">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/>
+          </svg>
+        </button>
+      </nav>
+
+      <!-- اختيار الشهر المرجعي + الساعة العسكرية 24 ساعة -->
+      <div class="header-tools">
+        <div class="month-pill">
+          <span class="month-label">حتى شهر:</span>
+          <select id="globalMonthSelect" class="month-select"></select>
+        </div>
+        <div id="clock24" class="clock-box" dir="ltr">00:00:00</div>
+        <div class="account-tools"><span id="signedInEmail"></span><button type="button" id="logoutBtn">خروج</button></div>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <main class="main-container">
+    <!-- 1. الصفحة الرئيسية -->
+    <section id="page-home" class="page-section space-y-5">
+      <div>
+        <h2 class="section-heading">مؤشرات الإنجاز والبنود</h2>
+        <div class="grid-4">
+          <div class="kpi-card kpi-soft">
+            <p class="kpi-label">إجمالي البنود</p>
+            <p id="kpiTotalItems" class="kpi-value">0</p>
+          </div>
+          <div class="kpi-card kpi-green">
+            <p class="kpi-label">بنود مكتملة (مدخلة)</p>
+            <p id="kpiCompletedItems" class="kpi-value text-green-800">0</p>
+          </div>
+          <div class="kpi-card kpi-amber">
+            <p class="kpi-label">بنود غير مكتملة</p>
+            <p id="kpiPendingItems" class="kpi-value text-amber-700">0</p>
+          </div>
+          <div class="kpi-card kpi-solid">
+            <p class="kpi-label text-emerald-100">عدد الأقسام</p>
+            <p class="kpi-value text-white">11</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="section-heading">الملخص المالي التراكمي حتى الشهر المحدد</h2>
+        <div class="grid-3">
+          <div class="kpi-card border-r-emerald">
+            <p class="kpi-label">مجموع الإيرادات</p>
+            <p id="kpiTotalRev" class="kpi-value text-emerald-700" dir="ltr">0</p>
+          </div>
+          <div class="kpi-card border-r-teal">
+            <p class="kpi-label">مجموع النفقات</p>
+            <p id="kpiTotalExp" class="kpi-value text-teal-800" dir="ltr">0</p>
+          </div>
+          <div id="kpiBalanceCard" class="kpi-card border-r-emerald">
+            <p class="kpi-label">الفائض / العجز</p>
+            <p id="kpiBalance" class="kpi-value text-emerald-800" dir="ltr">0</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="section-heading">مؤشرات التخصيص والمقارنة السنوية</h2>
+        <div class="grid-3">
+          <div class="kpi-card kpi-soft">
+            <p class="kpi-label">التخصيص المطلوب (للنفقات)</p>
+            <p id="kpiRequiredAlloc" class="kpi-value" dir="ltr">0</p>
+          </div>
+          <div class="kpi-card kpi-soft">
+            <p class="kpi-label">المصروف الفعلي</p>
+            <p id="kpiActualSpend" class="kpi-value" dir="ltr">0</p>
+          </div>
+          <div class="kpi-card kpi-soft">
+            <div class="flex-between gap-2">
+              <p class="kpi-label">الفرق عن السنة السابقة</p>
+              <input id="prevYearInput" type="number" placeholder="مصروف السنة السابقة" class="prev-year-input" dir="ltr" />
+            </div>
+            <p id="kpiPrevYearDiff" class="kpi-value" dir="ltr">0</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-panel">
+        <div class="panel-header">
+          <h3 class="panel-title">ملخص سريع للأقسام الـ 11</h3>
+          <div class="flex-gap-2">
+            <button type="button" id="exportJsonBtn" class="btn-ghost">تصدير نسخة احتياطية</button>
+            <label class="btn-ghost cursor-pointer">
+              استيراد JSON
+              <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden" />
+            </label>
+            <button type="button" id="goMonthlyBtn" class="btn-ghost">انتقال للإدخال الشهري ←</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="compact-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>القسم / الدائرة</th>
+                <th>تخصيص النفقات</th>
+                <th>المصروف التراكمي</th>
+                <th>المنقح 2</th>
+                <th>الإيرادات التراكمية</th>
+                <th>الفائض / العجز</th><th>الحالة</th>
+              </tr>
+            </thead>
+            <tbody id="homeDeptSummary"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. صفحة الموقف الشهري -->
+    <section id="page-monthly" class="page-section hidden space-y-4">
+      <div class="dept-bar-wrap">
+        <div id="deptNavBar" class="dept-bar"></div>
+      </div>
+
+      <div class="grid-3">
+        <div class="kpi-card">
+          <p class="kpi-label">مجموع النفقات (حتى الشهر المختار)</p>
+          <p id="deptKpiExp" class="kpi-value-sm text-teal-800" dir="ltr">0</p>
+        </div>
+        <div class="kpi-card">
+          <p class="kpi-label">مجموع الإيرادات (حتى الشهر المختار)</p>
+          <p id="deptKpiRev" class="kpi-value-sm text-emerald-700" dir="ltr">0</p>
+        </div>
+        <div class="kpi-card">
+          <p class="kpi-label">التخصيص (للتبويب الحالي)</p>
+          <p id="deptKpiAlloc" class="kpi-value-sm text-emerald-950" dir="ltr">0</p>
+        </div>
+      </div>
+
+      <div class="toolbar-box">
+        <div class="flex-gap-2">
+          <button type="button" id="subTabExp" data-subtab="expenses" class="sub-btn active">النفقات</button>
+          <button type="button" id="subTabRev" data-subtab="revenue" class="sub-btn">الإيرادات</button>
+        </div>
+        <div class="flex-wrap-gap">
+          <div class="flex-gap-2 items-center">
+            <label for="monthlyMonthSelect" class="text-xs font-bold text-emerald-900">اختر الشهر:</label>
+            <select id="monthlyMonthSelect" class="select-box"></select>
+          </div>
+          <button type="button" id="openAddRowBtn" class="btn-primary">+ إضافة بند</button>
+          <button type="button" id="exportMonthlyExcelBtn" class="btn-outline">تصدير Excel</button>
+          <button type="button" id="printMonthlyBtn" class="btn-outline">طباعة القسم</button>
+          <button type="button" id="copyMonthlyBtn" class="btn-outline">نسخ الجدول</button>
+        </div>
+      </div>
+
+      <div class="table-panel">
+        <div class="table-scroll">
+          <table id="monthlyTable" class="compact-table">
+            <thead id="monthlyTableHead"></thead>
+            <tbody id="monthlyTableBody"></tbody>
+            <tfoot id="monthlyTableFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. صفحة الموقف العام -->
+    <section id="page-general" class="page-section hidden space-y-4">
+      <div class="grid-4">
+        <div class="kpi-card kpi-solid">
+          <p class="kpi-label text-emerald-100">التخصيص العام للـ 11 قسماً</p>
+          <p id="genKpiAlloc" class="kpi-value-sm text-white" dir="ltr">0</p>
+        </div>
+        <div class="kpi-card">
+          <p class="kpi-label">المصروف لهذه اللحظة</p>
+          <p id="genKpiExp" class="kpi-value-sm text-teal-800" dir="ltr">0</p>
+        </div>
+        <div class="kpi-card">
+          <p class="kpi-label">الإيرادات لهذه اللحظة</p>
+          <p id="genKpiRev" class="kpi-value-sm text-emerald-700" dir="ltr">0</p>
+        </div>
+        <div class="kpi-card kpi-soft">
+          <p class="kpi-label">نسبة الصرف من التخصيص العام</p>
+          <p id="genKpiPct" class="kpi-value-sm text-emerald-950" dir="ltr">0%</p>
+        </div>
+      </div>
+
+      <div class="toolbar-box">
+        <div class="flex-gap-2">
+          <button type="button" id="genTabExp" data-gentab="expenses" class="sub-btn active">الموقف العام للنفقات</button>
+          <button type="button" id="genTabRev" data-gentab="revenue" class="sub-btn">الموقف العام للإيرادات</button>
+        </div>
+        <div class="flex-wrap-gap">
+          <button type="button" id="exportGeneralExcelBtn" class="btn-outline">تصدير Excel</button>
+          <button type="button" id="printGeneralBtn" class="btn-outline">طباعة</button>
+          <button type="button" id="copyGeneralBtn" class="btn-primary">نسخ الجدول إلى Excel</button>
+        </div>
+      </div>
+
+      <div class="table-panel">
+        <div class="table-scroll">
+          <table id="generalTable" class="compact-table">
+            <thead id="generalTableHead"></thead>
+            <tbody id="generalTableBody"></tbody>
+            <tfoot id="generalTableFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. صفحة الإحصائيات -->
+    <section id="page-stats" class="page-section hidden space-y-5">
+      <div class="grid-2">
+        <div class="chart-card">
+          <h3 class="chart-title">مقارنة النفقات مقابل الإيرادات لكل قسم</h3>
+          <div class="chart-canvas-wrap"><canvas id="barChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">مسار الصرف والإيراد الشهري (12 شهراً)</h3>
+          <div class="chart-canvas-wrap"><canvas id="lineChart"></canvas></div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <h3 class="chart-title">توزيع النفقات التراكمية على الأقسام الـ 11</h3>
+        <div class="chart-canvas-wrap chart-narrow"><canvas id="doughnutChart"></canvas></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- نافذة إضافة بند -->
+  <div id="addRowModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h3 id="modalTitle" class="modal-title">إضافة بند جديد</h3>
+      <input id="newItemTitle" type="text" placeholder="اكتب العنوان أو البيان..." class="modal-input" />
+      <div class="modal-actions">
+        <button type="button" id="cancelAddRowBtn" class="btn-outline">إلغاء</button>
+        <button type="button" id="confirmAddRowBtn" class="btn-primary">حفظ البند</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- نافذة تعديل بند -->
+  <div id="editRowModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-card">
+      <h3 id="editModalTitle" class="modal-title">تعديل بيانات البند</h3>
+      <input id="editItemTitle" type="text" placeholder="اكتب العنوان أو البيان الجديد..." class="modal-input" />
+      <div class="modal-actions">
+        <button type="button" id="cancelEditRowBtn" class="btn-outline">إلغاء</button>
+        <button type="button" id="confirmEditRowBtn" class="btn-primary">حفظ التعديل</button>
+      </div>
+    </div>
+  </div>
+
+  </div>
+
+  <!-- تحميل البيانات ثم المنطق البرمجي -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="data/budget-schema.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
